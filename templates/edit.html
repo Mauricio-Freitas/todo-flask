@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block content %}
+<section class="card narrow">
+  <h1>Editar tarefa</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.description, rows=3) }}
+    {{ field(form.due_at) }}
+    {{ field(form.priority) }}
+    <button class="btn" type="submit">Salvar</button>
+    <a class="btn btn-ghost" href="{{ url_for('tasks.index') }}">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

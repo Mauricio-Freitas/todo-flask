@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block content %}
+
+<section class="card">
+  <h2>Nova tarefa</h2>
+  <form method="post" class="task-form">
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.description, rows=2) }}
+    {{ field(form.due_at) }}
+    {{ field(form.priority) }}
+    <button class="btn" type="submit">Adicionar</button>
+  </form>
+</section>
+
+<section class="toolbar">
+  <p class="progress">{{ feitas }} de {{ total }} concluídas</p>
+  <nav class="filters">
+    <a href="{{ url_for('tasks.index', status='todas') }}" class="{{ 'active' if status == 'todas' }}">Todas</a>
+    <a href="{{ url_for('tasks.index', status='pendentes') }}" class="{{ 'active' if status == 'pendentes' }}">Pendentes</a>
+    <a href="{{ url_for('tasks.index', status='concluidas') }}" class="{{ 'active' if status == 'concluidas' }}">Concluídas</a>
+  </nav>
+  <form method="get" class="search">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="search" name="q" value="{{ busca }}" placeholder="Buscar...">
+  </form>
+</section>
+
+<section class="task-list">
+  {% for t in tasks %}
+  <article class="task prio-{{ t.priority }} {{ 'done' if t.done }} {{ 'overdue' if t.overdue }}">
+    <h3>{{ t.title }}</h3>
+    {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+    {% if t.due_at %}
+      <p class="due">⏰ {{ t.due_at.strftime('%d/%m/%Y às %H:%M') }}{% if t.overdue %} · <strong>Atrasada</strong>{% endif %}</p>
+    {% endif %}
+    <span class="badge">{{ t.priority }}</span>
+
+    <div class="actions">
+      <form method="post" action="{{ url_for('tasks.toggle', task_id=t.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-small" type="submit">{{ 'Reabrir' if t.done else 'Concluir' }}</button>
+      </form>
+      <a class="btn btn-small btn-ghost" href="{{ url_for('tasks.edit', task_id=t.id) }}">Editar</a>
+      <form method="post" action="{{ url_for('tasks.delete', task_id=t.id) }}"
+            onsubmit="return confirm('Excluir esta tarefa?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-small btn-danger" type="submit">Excluir</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty">Nenhuma tarefa por aqui. 🎉</p>
+  {% endfor %}
+</section>
+{% endblock %}
